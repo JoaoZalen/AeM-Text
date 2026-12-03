@@ -1,9 +1,9 @@
 @echo off
 setlocal
-title Instalar MoonSubs
+title Instalar AeM-Text
 set "SRC=%~dp0"
-set "DEST=%APPDATA%\Adobe\CEP\extensions\MoonSubs"
-set "VENV=%APPDATA%\MoonSubs\venv"
+set "DEST=%APPDATA%\Adobe\CEP\extensions\AeM-Text"
+set "VENV=%APPDATA%\AeM-Text\venv"
 
 if not exist "%SRC%CSXS\manifest.xml" (
   echo Extraia o zip inteiro antes de rodar este arquivo.
@@ -36,7 +36,7 @@ echo [4/4] Baixando os modelos de voz (uns 170 MB)...
 "%VENV%\Scripts\python.exe" "%DEST%\engine\models.py" || goto erro
 
 echo.
-echo PRONTO. Reabra o After Effects: Janela ^> Extensoes ^> MoonSubs
+echo PRONTO. Reabra o After Effects: Janela ^> Extensoes ^> AeM-Text
 goto fim
 
 :erro

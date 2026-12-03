@@ -35,7 +35,7 @@
   }
 
   function create(compId, items) {
-    return host('ms_create(' + lit(compId) + ',' + lit(items) + ',' + lit(style()) + ')');
+    return host('aemText_create(' + lit(compId) + ',' + lit(items) + ',' + lit(style()) + ')');
   }
 
   function fail(e) { status(e.message, 'err'); }
@@ -77,7 +77,7 @@
   $('allBtn').onclick = function () {
     var ls = lines(), d = Math.max(0.2, +$('dur').value || 2);
     if (!ls.length) return status('Cole o texto primeiro.', 'err');
-    host('ms_time()').then(function (r) {
+    host('aemText_time()').then(function (r) {
       var t0 = +r.split('|')[1];
       return create(0, ls.map(function (t, i) { return { t: t, start: t0 + i * d, end: t0 + (i + 1) * d }; }));
     }).then(function () { status(ls.length + ' legendas criadas.', 'ok'); }).catch(fail);
@@ -89,14 +89,14 @@
     if (nextLine >= ls.length) nextLine = 0;
     var i = nextLine;
     $('nextBtn').disabled = true;
-    host('ms_next(' + lit(ls[i]) + ',' + d + ',' + lit(style()) + ')').then(function () {
+    host('aemText_next(' + lit(ls[i]) + ',' + d + ',' + lit(style()) + ')').then(function () {
       nextLine = i + 1;
       status('Linha ' + (i + 1) + '/' + ls.length + ' marcada.', 'ok');
     }).catch(fail).then(function () { $('nextBtn').disabled = false; });
   };
 
   $('clearBtn').onclick = function () {
-    host('ms_clear()').then(function (r) { nextLine = 0; status(r.split('|')[1] + ' legendas apagadas.', 'ok'); }).catch(fail);
+    host('aemText_clear()').then(function (r) { nextLine = 0; status(r.split('|')[1] + ' legendas apagadas.', 'ok'); }).catch(fail);
   };
 
   $('cancelBtn').onclick = function () { if (proc) { proc.cancelled = true; proc.kill(); } };
@@ -107,13 +107,13 @@
     try { fs = require('fs'); path = require('path'); os = require('os'); cp = require('child_process'); }
     catch (e) { return status('Node não está ativo no painel. Rode o INSTALAR.bat e reabra o After.', 'err'); }
 
-    host('ms_info()').then(function (r) {
+    host('aemText_info()').then(function (r) {
       var p = r.split('\n');
       var info = { file: decodeURIComponent(p[1]), start: +p[2], inPoint: +p[3], outPoint: +p[4], stretch: +p[5] / 100, compId: +p[6] };
-      var py = path.join(process.env.APPDATA || '', 'MoonSubs', 'venv', 'Scripts', 'python.exe');
+      var py = path.join(process.env.APPDATA || '', 'AeM-Text', 'venv', 'Scripts', 'python.exe');
       if (!fs.existsSync(py)) throw new Error('Motor de IA não instalado. Rode o INSTALAR.bat.');
       var ext = decodeURI(cep.getSystemPath('extension')).replace(/^file:\/+/, '');
-      var tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'moonsubs-'));
+      var tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aemtext-'));
       var job = path.join(tmp, 'job.json'), out = path.join(tmp, 'out.json');
       fs.writeFileSync(job, JSON.stringify({
         file: info.file,

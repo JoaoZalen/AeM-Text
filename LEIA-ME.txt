@@ -1,9 +1,9 @@
-MoonSubs - legendas com IA para After Effects (Windows)
+AeM-Text - legendas com IA para After Effects (Windows)
 
 INSTALAR
 1. Extraia o zip.
 2. Feche o After Effects e rode INSTALAR.bat (precisa de Python 3.10 a 3.13 e internet).
-3. Abra o After: Janela > Extensoes > MoonSubs.
+3. Abra o After: Janela > Extensoes > AeM-Text.
 Se o Windows avisar sobre o .bat, abra-o no Bloco de Notas para conferir o que faz.
 O passo 2 do .bat liga o PlayerDebugMode, que permite extensoes CEP nao assinadas.
 

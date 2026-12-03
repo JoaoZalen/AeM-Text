@@ -1,20 +1,20 @@
-var MS_TAG = "MoonSubs";
+var AEMTEXT_TAG = "AeM-Text";
 
-function ms_comp(id) {
+function aemText_comp(id) {
     var c = id ? app.project.itemByID(id) : app.project.activeItem;
     if (!(c && c instanceof CompItem)) throw new Error("Abra uma composicao primeiro.");
     return c;
 }
 
-function ms_err(e) { return "ERR|" + e.message; }
+function aemText_err(e) { return "ERR|" + e.message; }
 
-function ms_time() {
-    try { return "OK|" + ms_comp().time; } catch (e) { return ms_err(e); }
+function aemText_time() {
+    try { return "OK|" + aemText_comp().time; } catch (e) { return aemText_err(e); }
 }
 
-function ms_info() {
+function aemText_info() {
     try {
-        var c = ms_comp();
+        var c = aemText_comp();
         if (c.selectedLayers.length !== 1) throw new Error("Selecione UMA camada com audio.");
         var l = c.selectedLayers[0];
         if (!(l instanceof AVLayer) || !l.hasAudio) throw new Error("A camada selecionada nao tem audio.");
@@ -22,10 +22,10 @@ function ms_info() {
         if (l.timeRemapEnabled) throw new Error("Desligue o Time Remap dessa camada.");
         if (l.stretch <= 0) throw new Error("Camada invertida nao e suportada.");
         return ["OK", encodeURIComponent(l.source.file.fsName), l.startTime, l.inPoint, l.outPoint, l.stretch, c.id].join("\n");
-    } catch (e) { return ms_err(e); }
+    } catch (e) { return aemText_err(e); }
 }
 
-function ms_layer(c, item, s) {
+function aemText_layer(c, item, s) {
     var l = c.layers.addText(item.t);
     var prop = l.property("ADBE Text Properties").property("ADBE Text Document");
     var d = prop.value;
@@ -51,61 +51,61 @@ function ms_layer(c, item, s) {
     l.startTime = item.start;
     l.inPoint = item.start;
     l.outPoint = item.end;
-    l.comment = MS_TAG;
+    l.comment = AEMTEXT_TAG;
     if (item.est) l.name = "? " + item.t;
     return l;
 }
 
-function ms_create(compId, items, s) {
+function aemText_create(compId, items, s) {
     var open = false;
     try {
-        var c = ms_comp(compId);
-        app.beginUndoGroup("MoonSubs");
+        var c = aemText_comp(compId);
+        app.beginUndoGroup("AeM-Text");
         open = true;
         // de tras para frente: a primeira legenda fica no topo
-        for (var i = items.length - 1; i >= 0; i--) ms_layer(c, items[i], s);
+        for (var i = items.length - 1; i >= 0; i--) aemText_layer(c, items[i], s);
         app.endUndoGroup();
         return "OK|" + items.length;
     } catch (e) {
         if (open) app.endUndoGroup();
-        return ms_err(e);
+        return aemText_err(e);
     }
 }
 
-function ms_next(text, dur, s) {
+function aemText_next(text, dur, s) {
     var open = false;
     try {
-        var c = ms_comp(), t = c.time;
-        app.beginUndoGroup("MoonSubs linha");
+        var c = aemText_comp(), t = c.time;
+        app.beginUndoGroup("AeM-Text linha");
         open = true;
         // corta a legenda anterior que ainda estiver na tela
         for (var i = 1; i <= c.numLayers; i++) {
             var p = c.layer(i);
-            if (p.comment === MS_TAG && p.inPoint < t && p.outPoint > t) p.outPoint = t;
+            if (p.comment === AEMTEXT_TAG && p.inPoint < t && p.outPoint > t) p.outPoint = t;
         }
-        ms_layer(c, { t: text, start: t, end: t + dur }, s);
+        aemText_layer(c, { t: text, start: t, end: t + dur }, s);
         app.endUndoGroup();
         return "OK|1";
     } catch (e) {
         if (open) app.endUndoGroup();
-        return ms_err(e);
+        return aemText_err(e);
     }
 }
 
-function ms_clear() {
+function aemText_clear() {
     var open = false;
     try {
-        var c = ms_comp(), n = 0;
-        app.beginUndoGroup("MoonSubs apagar");
+        var c = aemText_comp(), n = 0;
+        app.beginUndoGroup("AeM-Text apagar");
         open = true;
         for (var i = c.numLayers; i >= 1; i--) {
             var l = c.layer(i);
-            if (l.comment === MS_TAG && !l.locked) { l.remove(); n++; }
+            if (l.comment === AEMTEXT_TAG && !l.locked) { l.remove(); n++; }
         }
         app.endUndoGroup();
         return "OK|" + n;
     } catch (e) {
         if (open) app.endUndoGroup();
-        return ms_err(e);
+        return aemText_err(e);
     }
 }

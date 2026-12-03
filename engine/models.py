@@ -3,8 +3,8 @@ import os
 import tarfile
 import urllib.request
 
-ROOT = os.path.join(os.environ.get("MOONSUBS_MODELS") or
-                    os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "MoonSubs", "models"))
+ROOT = os.path.join(os.environ.get("AEMTEXT_MODELS") or
+                    os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "AeM-Text", "models"))
 VOCAL_URL = "https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/Kim_Vocal_2.onnx"
 PT_NAME = "sherpa-onnx-nemo-stt_pt_fastconformer_hybrid_large_pc-int8"
 PT_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/%s.tar.bz2" % PT_NAME

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><title>MoonSubs</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><h1>Moon<b>Subs</b></h1><span id="count">0 linhas</span></header>
+
+<section>
+  <div class="row between"><label for="lyrics">Letra / roteiro <small>1 linha = 1 legenda</small></label>
+    <button id="srtBtn" class="ghost">Abrir SRT</button><input id="srtFile" type="file" accept=".srt" hidden></div>
+  <textarea id="lyrics" spellcheck="false" placeholder="Cole o texto aqui. Deixe vazio para a IA escrever sozinha."></textarea>
+</section>
+
+<section>
+  <h2>Sincronizar com IA</h2>
+  <div class="grid">
+    <label>Modelo (outros idiomas)<select id="model">
+      <option value="base">Rápido (base)</option>
+      <option value="small" selected>Equilibrado (small)</option>
+      <option value="medium">Preciso e lento (medium)</option></select></label>
+    <label>Idioma<select id="lang">
+      <option value="pt" selected>Português</option><option value="en">Inglês</option>
+      <option value="es">Espanhol</option><option value="ja">Japonês</option><option value="auto">Detectar</option></select></label>
+    <label>Palavras por legenda<input id="words" type="number" min="1" max="20" value="4"></label>
+  </div>
+  <label class="check"><input id="music" type="checkbox" checked> Modo música (não pula trechos com batida)</label>
+  <label class="check"><input id="separate" type="checkbox" checked> Isolar a voz e não legendar trechos sem canto/fala (mais lento)</label>
+  <label class="inline">Adiantar (-) / atrasar (+) ms <input id="offset" type="number" step="50" value="0"></label>
+  <button id="autoBtn" class="primary">Auto-legendar camada selecionada</button>
+  <button id="cancelBtn" class="ghost wide" hidden>Cancelar</button>
+  <div id="bar" hidden><i></i></div>
+</section>
+
+<section>
+  <h2>Manual</h2>
+  <label class="inline">Segundos por legenda <input id="dur" type="number" min="0.2" step="0.1" value="2"></label>
+  <button id="allBtn" class="ghost wide">Gerar todas a partir da agulha</button>
+  <button id="nextBtn" class="ghost wide">Marcar próxima linha na agulha</button>
+</section>
+
+<details>
+  <summary>Estilo</summary>
+  <div class="grid">
+    <label>Tamanho (% da altura)<input id="size" type="number" min="1" max="20" step="0.5" value="5"></label>
+    <label>Posição vertical (%)<input id="pos" type="number" min="5" max="95" value="80"></label>
+    <label>Cor<input id="color" type="color" value="#ffffff"></label>
+    <label>Contorno (px)<input id="stroke" type="number" min="0" max="30" value="4"></label>
+  </div>
+</details>
+
+<button id="clearBtn" class="link">Apagar legendas do MoonSubs nesta comp</button>
+<footer id="status">Pronto.</footer>
+<script src="main.js"></script>
+</body>
+</html>

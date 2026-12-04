@@ -8,6 +8,8 @@ import unicodedata
 import numpy as np
 
 import align
+import beats
+import cache
 import models
 import voice
 
@@ -64,6 +66,18 @@ def finish(caps, limit):
     return caps
 
 
+def word_times(line, known, usable):
+    """Um [inicio, fim] por palavra escrita; pontuacao solta herda o tempo vizinho."""
+    out, it = [], iter(known)
+    last = known[0][0] if known else 0.0
+    for ok in usable[:len(line.split())]:
+        span = next(it, None) if ok else None
+        span = [span[0], span[1]] if span else [last, last]
+        last = span[1]
+        out.append(span)
+    return out
+
+
 def from_lyrics(lines, words, lo, hi):
     tokens, owner = [], []
     for li, line in enumerate(lines):
@@ -101,7 +115,9 @@ def from_lyrics(lines, words, lo, hi):
         if not idx:
             continue
         hit = [i for i in idx if i in pairs]
-        caps.append({"t": line, "start": times[idx[0]][0], "end": times[idx[-1]][1], "est": not hit})
+        shown = word_times(line, [times[i] for i in idx], [bool(norm(w)) for w in line.split()])
+        caps.append({"t": line, "i": li, "start": times[idx[0]][0], "end": times[idx[-1]][1], "est": not hit,
+                     "words": shown})
     ratio = len(pairs) / max(1, len(tokens))
     return finish(caps, hi), ratio
 
@@ -111,7 +127,8 @@ def from_speech(words, size, hi):
 
     def flush():
         if group:
-            caps.append({"t": " ".join(w[0] for w in group), "start": group[0][1], "end": group[-1][2]})
+            caps.append({"t": " ".join(w[0] for w in group), "start": group[0][1], "end": group[-1][2],
+                         "words": [[w[1], w[2]] for w in group]})
             group.clear()
 
     for w in words:
@@ -147,22 +164,27 @@ def load_clip(job):
     """Audio do trecho da camada em 16 kHz mono, com a voz isolada se pedido."""
     from faster_whisper.audio import decode_audio
 
-    rate = 44100 if job["separate"] else RATE
-    if job["separate"]:
-        audio = np.stack(decode_audio(job["file"], sampling_rate=rate, split_stereo=True))
-    else:
-        audio = decode_audio(job["file"], sampling_rate=rate)[None]
+    mix = decode_audio(job["file"], sampling_rate=RATE)
     lo = max(0.0, job["from"])
-    hi = min(audio.shape[1] / rate, job["to"])
-    clip = audio[:, int(lo * rate):int(hi * rate)]
-    if clip.shape[1] < rate // 2:
-        return None, lo, hi
-    if job["separate"]:
+    hi = min(len(mix) / RATE, job["to"])
+    clip = mix[int(lo * RATE):int(hi * RATE)]
+    if len(clip) < RATE // 2:
+        return None, lo, hi, []
+    found = [lo + t for t in beats.find(clip)] if job.get("beats") else []
+    if not job["separate"]:
+        return clip, lo, hi, found
+
+    voice_only = cache.load(job["file"], lo, hi, RATE)
+    if voice_only is None:
         import separate
         stage("Isolando a voz")
-        voice = separate.vocals(clip, models.vocal_model(), progress)
-        return resample(voice.mean(0), rate, RATE), lo, hi
-    return clip[0], lo, hi
+        stereo = np.stack(decode_audio(job["file"], sampling_rate=44100, split_stereo=True))
+        part = stereo[:, int(lo * 44100):int(hi * 44100)]
+        voice_only = resample(separate.vocals(part, models.vocal_model(), progress).mean(0), 44100, RATE)
+        cache.save(job["file"], lo, hi, voice_only)
+    else:
+        stage("Usando a voz ja isolada")
+    return voice_only, lo, hi, found
 
 
 def clean(word, table):
@@ -175,25 +197,29 @@ def clean(word, table):
 
 def pt_lyrics(lines, logp, dt, table, lo, hi):
     """Encaixa cada linha colada direto no audio (alinhamento forcado)."""
-    kept, tokens = [], []
-    for line in lines:
-        words = [align.pieces(w, table) for w in (clean(r, table) for r in line.split()) if w]
-        words = [w for w in words if w]
-        if words:
-            kept.append(line)
-            tokens.append(words)
+    kept, tokens, usable = [], [], []
+    for li, line in enumerate(lines):
+        words = [align.pieces(w, table) if w else None for w in (clean(r, table) for r in line.split())]
+        good = [w for w in words if w]
+        if good:
+            kept.append((li, line))
+            tokens.append(good)
+            usable.append([bool(w) for w in words])
     if not kept:
         return [], 0.0
     spans = align.forced(logp, tokens, table["<blk>"])
     caps, confs = [], []
-    for li, line in enumerate(kept):
-        got = [spans[li, wi] for wi in range(len(tokens[li])) if (li, wi) in spans]
-        if not got:
+    for n, (li, line) in enumerate(kept):
+        got = [spans.get((n, wi)) for wi in range(len(tokens[n]))]
+        found = [g for g in got if g]
+        if not found:
             continue
-        conf = float(np.mean([g[2] for g in got]))
+        conf = float(np.mean([g[2] for g in found]))
         confs.append(conf)
-        caps.append({"t": line, "start": lo + got[0][0] * dt, "end": min(hi, lo + (got[-1][1] + 1) * dt),
-                     "est": conf < 0.2})
+        times = [(lo + g[0] * dt, min(hi, lo + (g[1] + 1) * dt)) if g else (lo + found[0][0] * dt,) * 2 for g in got]
+        caps.append({"t": line, "i": li, "start": lo + found[0][0] * dt,
+                     "end": min(hi, lo + (found[-1][1] + 1) * dt), "est": conf < 0.2,
+                     "words": word_times(line, times, usable[n])})
     return caps, float(np.mean(confs)) if confs else 0.0
 
 
@@ -293,10 +319,16 @@ def run_whisper(job, clip, lo, hi):
 
 
 def run(job):
-    clip, lo, hi = load_clip(job)
+    clip, lo, hi, found = load_clip(job)
     if clip is None:
         return {"error": "O trecho selecionado e curto demais."}
-    return (run_pt if job["lang"] == "pt" else run_whisper)(job, clip, lo, hi)
+    res = (run_pt if job["lang"] == "pt" else run_whisper)(job, clip, lo, hi)
+    if "captions" in res:
+        for c in res["captions"]:  # palavras sempre dentro da legenda
+            c["words"] = [[min(max(a, c["start"]), c["end"]), min(max(b, c["start"]), c["end"])]
+                          for a, b in c.get("words", [])]
+        res["beats"] = found
+    return res
 
 
 def main():

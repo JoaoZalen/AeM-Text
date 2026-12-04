@@ -1,54 +1,99 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><meta charset="utf-8"><title>AeM-Text</title><link rel="stylesheet" href="style.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AeM-Text</title><link rel="stylesheet" href="style.css"></head>
 <body>
-<header><h1>AeM-<b>Text</b></h1><span id="count">0 linhas</span></header>
-
-<section>
-  <div class="row between"><label for="lyrics">Letra / roteiro <small>1 linha = 1 legenda</small></label>
-    <button id="srtBtn" class="ghost">Abrir SRT</button><input id="srtFile" type="file" accept=".srt" hidden></div>
-  <textarea id="lyrics" spellcheck="false" placeholder="Cole o texto aqui. Deixe vazio para a IA escrever sozinha."></textarea>
-</section>
-
-<section>
-  <h2>Sincronizar com IA</h2>
-  <div class="grid">
-    <label>Modelo (outros idiomas)<select id="model">
-      <option value="base">Rápido (base)</option>
-      <option value="small" selected>Equilibrado (small)</option>
-      <option value="medium">Preciso e lento (medium)</option></select></label>
-    <label>Idioma<select id="lang">
-      <option value="pt" selected>Português</option><option value="en">Inglês</option>
-      <option value="es">Espanhol</option><option value="ja">Japonês</option><option value="auto">Detectar</option></select></label>
-    <label>Palavras por legenda<input id="words" type="number" min="1" max="20" value="4"></label>
+<header>
+  <h1>AeM-Text</h1>
+  <div class="ratio" role="group" aria-label="Formato da prévia">
+    <button type="button" data-ratio="wide" aria-pressed="true">16:9</button>
+    <button type="button" data-ratio="tall" aria-pressed="false">9:16</button>
   </div>
-  <label class="check"><input id="music" type="checkbox" checked> Modo música (não pula trechos com batida)</label>
-  <label class="check"><input id="separate" type="checkbox" checked> Isolar a voz e não legendar trechos sem canto/fala (mais lento)</label>
-  <label class="inline">Adiantar (-) / atrasar (+) ms <input id="offset" type="number" step="50" value="0"></label>
-  <button id="autoBtn" class="primary">Auto-legendar camada selecionada</button>
-  <button id="cancelBtn" class="ghost wide" hidden>Cancelar</button>
-  <div id="bar" hidden><i></i></div>
-</section>
+</header>
 
-<section>
-  <h2>Manual</h2>
-  <label class="inline">Segundos por legenda <input id="dur" type="number" min="0.2" step="0.1" value="2"></label>
-  <button id="allBtn" class="ghost wide">Gerar todas a partir da agulha</button>
-  <button id="nextBtn" class="ghost wide">Marcar próxima linha na agulha</button>
-</section>
+<div id="stage" class="wide" aria-hidden="true"><div id="safe"></div><div id="sample"></div></div>
 
-<details>
-  <summary>Estilo</summary>
-  <div class="grid">
-    <label>Tamanho (% da altura)<input id="size" type="number" min="1" max="20" step="0.5" value="5"></label>
-    <label>Posição vertical (%)<input id="pos" type="number" min="5" max="95" value="80"></label>
-    <label>Cor<input id="color" type="color" value="#ffffff"></label>
-    <label>Contorno (px)<input id="stroke" type="number" min="0" max="30" value="4"></label>
+<div class="tabs" role="tablist" aria-label="Seções">
+  <button type="button" role="tab" id="tab-text" aria-controls="panel-text" aria-selected="true">Texto</button>
+  <button type="button" role="tab" id="tab-style" aria-controls="panel-style" aria-selected="false" tabindex="-1">Estilo</button>
+  <button type="button" role="tab" id="tab-review" aria-controls="panel-review" aria-selected="false" tabindex="-1">Revisar</button>
+</div>
+
+<main>
+  <div role="tabpanel" id="panel-text" aria-labelledby="tab-text">
+    <div class="head"><label for="lyrics">Letra ou roteiro</label><span id="count" class="muted">0 linhas</span></div>
+    <textarea id="lyrics" spellcheck="false" aria-describedby="lyricsHelp" placeholder="Cole aqui, uma legenda por linha.&#10;Deixe vazio para a IA escrever."></textarea>
+    <p id="lyricsHelp" class="muted">Use *asteriscos* em volta de uma palavra para destacar.</p>
+    <button type="button" id="srtBtn" class="btn">Abrir arquivo SRT</button><input id="srtFile" type="file" accept=".srt" hidden>
+
+    <div class="grid">
+      <label>Idioma<select id="lang">
+        <option value="pt">Português</option><option value="en">Inglês</option><option value="es">Espanhol</option>
+        <option value="ja">Japonês</option><option value="auto">Detectar</option></select></label>
+      <label>Palavras por legenda<input id="words" type="number" min="1" max="20" value="4"></label>
+    </div>
+    <label class="check"><input id="separate" type="checkbox" checked> Isolar a voz e pular trechos sem canto</label>
+
+    <details><summary>Tradução (segunda linha)</summary>
+      <label for="translation" class="muted">Uma linha para cada linha da letra</label>
+      <textarea id="translation" spellcheck="false"></textarea>
+    </details>
+    <details><summary>Ajustes da IA</summary>
+      <label>Ajuste de tempo em ms (negativo adianta)<input id="offset" type="number" step="50" value="0"></label>
+      <label>Modelo para outros idiomas<select id="model">
+        <option value="base">Rápido (base)</option><option value="small" selected>Equilibrado (small)</option>
+        <option value="medium">Preciso e lento (medium)</option></select></label>
+      <label class="check"><input id="music" type="checkbox" checked> Modo música (outros idiomas)</label>
+    </details>
+    <details><summary>Sem IA</summary>
+      <label>Segundos por legenda<input id="dur" type="number" min="0.2" step="0.1" value="2"></label>
+      <div class="actions"><button type="button" id="allBtn" class="btn">Gerar tudo da agulha</button>
+        <button type="button" id="nextBtn" class="btn">Marcar próxima linha</button></div>
+    </details>
   </div>
-</details>
 
-<button id="clearBtn" class="link">Apagar legendas do AeM-Text nesta comp</button>
-<footer id="status">Pronto.</footer>
+  <div role="tabpanel" id="panel-style" aria-labelledby="tab-style" hidden>
+    <fieldset><legend>Animação</legend><div id="presets" class="choices"></div></fieldset>
+    <fieldset><legend>Minha animação</legend>
+      <div class="actions"><button type="button" id="templateBtn" class="btn" aria-pressed="false">Usar camada selecionada</button>
+        <button type="button" id="ffxBtn" class="btn" aria-pressed="false">Usar arquivo .ffx</button></div>
+      <p id="custom" class="muted">Anime uma camada de texto no After, selecione ela e clique.</p>
+      <label class="check"><input id="exit" type="checkbox" checked> Animação de saída acompanha o fim da legenda</label>
+    </fieldset>
+    <fieldset><legend>Visual pronto</legend><div id="looks" class="choices"></div></fieldset>
+    <div class="grid">
+      <label>Cor do texto<input id="color" type="color" value="#ffffff"></label>
+      <label>Cor de destaque<input id="accent" type="color" value="#f2b84b"></label>
+      <label>Tamanho (% da altura)<input id="size" type="number" min="1" max="20" step="0.5" value="5"></label>
+      <label>Altura na tela (%)<input id="pos" type="number" min="5" max="95" value="78"></label>
+      <label>Contorno (px)<input id="stroke" type="number" min="0" max="30" value="4"></label>
+      <label>Fonte (nome PostScript)<input id="font" type="text" placeholder="Arial-BoldMT" spellcheck="false"></label>
+    </div>
+    <label class="check"><input id="safeArea" type="checkbox"> Área segura para Reels e TikTok</label>
+    <label class="check"><input id="beat" type="checkbox"> Pulsar na batida (só na auto-legenda)</label>
+    <div class="actions"><button type="button" id="styleSave" class="btn">Salvar estilo</button>
+      <button type="button" id="styleOpen" class="btn">Abrir estilo</button><input id="styleFile" type="file" accept=".json" hidden></div>
+  </div>
+
+  <div role="tabpanel" id="panel-review" aria-labelledby="tab-review" hidden>
+    <div class="actions"><button type="button" id="reloadBtn" class="btn">Atualizar lista</button>
+      <button type="button" id="resyncBtn" class="btn" disabled>Ressincronizar marcadas</button></div>
+    <p id="empty" class="muted">Nenhuma legenda carregada. Gere as legendas ou clique em Atualizar lista.</p>
+    <ol id="rows"></ol>
+    <fieldset><legend>Exportar</legend>
+      <div class="actions three"><button type="button" class="btn" data-export="srt">SRT</button>
+        <button type="button" class="btn" data-export="vtt">VTT</button>
+        <button type="button" class="btn" data-export="ass">ASS</button></div></fieldset>
+    <button type="button" id="clearBtn" class="btn danger">Apagar todas as legendas desta comp</button>
+  </div>
+</main>
+
+<footer>
+  <div id="bar" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div>
+  <p id="status" role="status" aria-live="polite">Selecione a camada com áudio na comp.</p>
+  <button type="button" id="autoBtn" class="btn primary">Legendar camada selecionada</button>
+  <button type="button" id="cancelBtn" class="btn" hidden>Cancelar</button>
+</footer>
+<script src="captions.js"></script>
 <script src="main.js"></script>
 </body>
 </html>

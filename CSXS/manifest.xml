@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<ExtensionManifest Version="7.0" ExtensionBundleId="com.aem.text" ExtensionBundleVersion="1.1.0" ExtensionBundleName="AeM-Text">
+<ExtensionManifest Version="7.0" ExtensionBundleId="com.aem.text" ExtensionBundleVersion="2.1.0" ExtensionBundleName="AeM-Text">
   <ExtensionList><Extension Id="com.aem.text.panel" Version="1.0.0"/></ExtensionList>
   <ExecutionEnvironment>
     <HostList><Host Name="AEFT" Version="[17.0,99.9]"/></HostList>

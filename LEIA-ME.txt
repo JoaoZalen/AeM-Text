@@ -1,30 +1,39 @@
-AeM-Text - legendas com IA para After Effects (Windows)
+AeM-Text 2.1 - legendas com IA para After Effects (Windows)
 
 INSTALAR
-1. Extraia o zip.
-2. Feche o After Effects e rode INSTALAR.bat (precisa de Python 3.10 a 3.13 e internet).
+1. Extraia o zip (ou baixe o repositorio).
+2. Feche o After e rode INSTALAR.bat (precisa de Python 3.10 a 3.13 e internet).
 3. Abra o After: Janela > Extensoes > AeM-Text.
 Se o Windows avisar sobre o .bat, abra-o no Bloco de Notas para conferir o que faz.
-O passo 2 do .bat liga o PlayerDebugMode, que permite extensoes CEP nao assinadas.
+O instalador liga o PlayerDebugMode, que permite extensoes CEP nao assinadas.
 
-NOVO NA 1.1
-- Em portugues a letra e encaixada direto no audio (alinhamento forcado).
-- "Isolar a voz" tira o instrumental antes. Demora alguns minutos por musica.
-- Com "Isolar a voz" ligado, nao fica legenda em instrumental ou silencio.
-- Cole a letra na ordem cantada, com refroes repetidos escritos todas as vezes.
-- Se tudo sair um pouco cedo ou tarde, use o ajuste em ms.
-- O campo "Modelo" so vale para outros idiomas (Whisper).
-- Modelos usados: NeMo FastConformer PT (NVIDIA) e Kim Vocal 2 (UVR).
+ABA TEXTO
+- Selecione UMA camada de audio ou video (nao precomp) e clique em Legendar.
+- Cole a letra INTEIRA, na ordem, com refroes repetidos. Sem letra a IA escreve.
+- *palavra* entre asteriscos sai na cor de destaque.
+- Traducao: uma linha para cada linha da letra (so com letra colada).
+- A traducao e escrita por voce; nao ha traducao automatica.
 
-USAR COM IA
-- Selecione UMA camada de audio ou video na comp (nao precomp).
-- Opcional: cole a letra. Com letra, cada linha vira uma legenda.
-- Sem letra, a IA escreve e agrupa pela quantidade de palavras.
-- Na 1a vez o modelo e baixado da internet; depois roda no seu PC.
-- Camadas com nome comecando em "?" tiveram o tempo estimado: confira.
-- Em musica, a precisao varia; vocal limpo (sem instrumental) sai bem melhor.
+ABA ESTILO
+- Animacoes: Limpo, Pop, Karaoke, Palavra surge, Uma palavra, Maquina, Glitch, Tremor.
+- "Uma palavra" cria uma camada por palavra e ignora a traducao.
+- Fonte: use o nome PostScript (ex.: Arial-BoldMT). Vazio usa a fonte atual do After.
+- Salvar/Abrir estilo gera um .json para mandar para um amigo.
+- A previa e uma aproximacao do resultado no After.
 
-MANUAL
-- "Gerar todas": uma atras da outra a partir da agulha.
-- "Marcar proxima linha": ponha a agulha no comeco de cada frase e clique.
-- "Abrir SRT": cria as camadas nos tempos do arquivo.
+MINHA ANIMACAO (aba Estilo)
+- Anime uma camada de TEXTO (animadores, keyframes, efeitos), selecione e clique em
+  "Usar camada selecionada". Uma copia fica na comp "AeM-Text Modelos" do projeto.
+- Cada legenda e uma copia do modelo com o texto trocado (cor, fonte e posicao dele).
+- Keyframes da segunda metade do modelo acompanham o fim de cada legenda.
+- O modelo vale para o projeto aberto. Para levar a outro projeto, salve a animacao
+  no After (Animation > Save Animation Preset) e use "Usar arquivo .ffx".
+- Pulsar na batida nao se aplica a modelo nem .ffx. A previa nao mostra a sua animacao.
+
+ABA REVISAR
+- Corrija texto e tempo direto na lista; "Ver" leva a agulha ate a legenda.
+- Marque frases seguidas e use Ressincronizar (a camada de audio precisa estar selecionada).
+- Exporta SRT, VTT e ASS (texto e tempos; as animacoes nao vao junto).
+
+Em portugues usa NeMo FastConformer PT (NVIDIA); a voz e isolada com Kim Vocal 2 (UVR);
+outros idiomas usam Whisper. Confira as licencas antes de vender.

@@ -107,5 +107,59 @@
     return out;
   }
 
-  root.AemCaptions = { keywords: keywords, parseSrt: parseSrt, exportAs: exportAs, build: build, splitWords: splitWords };
+  /* ---------- dados por legenda (guardados no comentario da camada) ---------- */
+  function words(text) { return String(text).split(/\s+/).filter(Boolean); }
+
+  function round(v) { return Math.round(v * 1000) / 1000; }
+
+  function pack(d) {
+    return encodeURIComponent(JSON.stringify(d, function (k, v) { return typeof v === 'number' ? round(v) : v; }));
+  }
+
+  function unpack(s) {
+    if (!s) return null;
+    try { var d = JSON.parse(decodeURIComponent(s)); return d && typeof d === 'object' ? d : null; } catch (e) { return null; }
+  }
+
+  // tempos iguais para n palavras entre a e b
+  function spread(n, a, b) {
+    var out = [], step = (b - a) / Math.max(1, n);
+    for (var i = 0; i < n; i++) out.push([a + i * step, a + (i + 1) * step]);
+    return out;
+  }
+
+  // novo texto: mantem o tempo das palavras que continuam iguais, na ordem
+  function retime(oldText, oldW, newText, a, b) {
+    var before = words(oldText), after = words(newText);
+    if (before.length === after.length && oldW.length === after.length) return { w: oldW.slice(), est: false };
+    var map = [], j = 0, i, k;
+    for (i = 0; i < after.length; i++) {
+      for (k = j; k < before.length; k++) {
+        if (before[k].toLowerCase() === after[i].toLowerCase()) { map[i] = k; j = k + 1; break; }
+      }
+    }
+    var w = [], last = a;
+    for (i = 0; i < after.length; i++) {
+      if (map[i] !== undefined && oldW[map[i]]) { w[i] = oldW[map[i]].slice(); last = w[i][1]; continue; }
+      var next = b;
+      for (k = i + 1; k < after.length; k++) if (map[k] !== undefined && oldW[map[k]]) { next = oldW[map[k]][0]; break; }
+      var gap = 0;
+      for (k = i; k < after.length && (map[k] === undefined || !oldW[map[k]]); k++) gap++;
+      var step = Math.max(0, next - last) / gap;
+      if (step < 0.08 && i > 0) {  // sem espaco: divide com a palavra anterior
+        var from = w[i - 1][0], share = Math.max(0, next - from) / (gap + 1);
+        w[i - 1] = [from, from + share];
+        last = from + share;
+        step = share;
+      }
+      w[i] = [last, last + step];
+      last += step;
+    }
+    return { w: w, est: true };
+  }
+
+  function snap(t, fps) { return Math.round(t * fps) / fps; }
+
+  root.AemCaptions = { keywords: keywords, parseSrt: parseSrt, exportAs: exportAs, build: build, splitWords: splitWords,
+    words: words, pack: pack, unpack: unpack, spread: spread, retime: retime, snap: snap };
 })(this);

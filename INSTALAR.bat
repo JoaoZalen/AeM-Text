@@ -24,7 +24,7 @@ if not defined PY (
 echo [1/4] Copiando a extensao...
 xcopy "%SRC%CSXS" "%DEST%\CSXS\" /e /i /y >nul || goto erro
 xcopy "%SRC%engine" "%DEST%\engine\" /e /i /y >nul || goto erro
-for %%F in (index.html style.css captions.js main.js host.jsx) do copy /y "%SRC%%%F" "%DEST%\" >nul || goto erro
+for %%F in (index.html style.css captions.js main.js review.js host.jsx) do copy /y "%SRC%%%F" "%DEST%\" >nul || goto erro
 
 echo [2/4] Liberando extensoes nao assinadas...
 for %%N in (9 10 11 12) do reg add "HKCU\Software\Adobe\CSXS.%%N" /v PlayerDebugMode /t REG_SZ /d 1 /f >nul

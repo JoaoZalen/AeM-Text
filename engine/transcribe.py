@@ -331,12 +331,44 @@ def run(job):
     return res
 
 
+def preview(job):
+    """Forma de onda (200 valores por segundo) e um WAV leve para ouvir no painel."""
+    import wave
+
+    folder = cache._folder()
+    os.makedirs(folder, exist_ok=True)
+    key = cache._key(job["file"])
+    sound = os.path.join(folder, key + "_ouvir.wav")
+    peaks = os.path.join(folder, key + "_onda.json")
+    if not (os.path.exists(sound) and os.path.exists(peaks)):
+        from faster_whisper.audio import decode_audio
+
+        stage("Lendo o audio")
+        rate = 22050
+        x = decode_audio(job["file"], sampling_rate=rate)
+        with wave.open(sound + ".part", "wb") as out:
+            out.setnchannels(1)
+            out.setsampwidth(2)
+            out.setframerate(rate)
+            out.writeframes((np.clip(x, -1, 1) * 32767).astype("<i2").tobytes())
+        os.replace(sound + ".part", sound)
+        hop = rate // 200
+        n = len(x) // hop
+        level = np.abs(x[:n * hop]).reshape(n, hop).max(1) if n else np.zeros(0)
+        top = max(float(level.max()) if n else 0.0, 1e-6)
+        with open(peaks + ".part", "w", encoding="utf-8") as out:
+            json.dump({"rate": 200, "duration": len(x) / rate,
+                       "peaks": np.round(level / top * 255).astype(int).tolist()}, out)
+        os.replace(peaks + ".part", peaks)
+    return {"wav": sound, "peaks": peaks}
+
+
 def main():
     with open(sys.argv[1], encoding="utf-8") as f:
         job = json.load(f)
     os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
     try:
-        result = run(job)
+        result = preview(job) if job.get("mode") == "preview" else run(job)
     except Exception as e:  # o painel mostra a mensagem
         result = {"error": "Erro na IA: %s" % e}
     with open(sys.argv[2], "w", encoding="utf-8") as f:

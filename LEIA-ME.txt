@@ -1,4 +1,4 @@
-AeM-Text 2.1 - legendas com IA para After Effects (Windows)
+AeM-Text 3.0 - legendas com IA para After Effects (Windows)
 
 INSTALAR
 1. Extraia o zip (ou baixe o repositorio).
@@ -31,9 +31,15 @@ MINHA ANIMACAO (aba Estilo)
 - Pulsar na batida nao se aplica a modelo nem .ffx. A previa nao mostra a sua animacao.
 
 ABA REVISAR
-- Corrija texto e tempo direto na lista; "Ver" leva a agulha ate a legenda.
-- Marque frases seguidas e use Ressincronizar (a camada de audio precisa estar selecionada).
-- Exporta SRT, VTT e ASS (texto e tempos; as animacoes nao vao junto).
+- Linha do tempo com a forma de onda, as frases e as palavras da frase escolhida.
+- Clique: seleciona a camada no After. Duplo clique: leva a agulha. Ctrl/Shift: varias frases.
+- Arraste uma palavra ate o quadro certo (encaixa em quadros e markers; Alt solta livre).
+- Setas: 1 quadro (Shift: 10). Espaco: ouvir em loop. N: proxima para revisar. Ctrl+Z: desfaz no After.
+- Efeito numa palavra: Impacto, Tremor, Glitch, Destaque ou .ffx, com entrada N quadros antes.
+- Texto, tempo e estilo mudam no lugar: Position, keyframes e efeitos seus ficam.
+- Tudo fica salvo no comentario das camadas (reabrir o projeto nao perde nada).
+- Legendas antigas: use "Alinhar esta frase" para criar o tempo por palavra.
+- Exporta SRT, VTT e ASS na tela inicial da aba (sem frase selecionada).
 
 Em portugues usa NeMo FastConformer PT (NVIDIA); a voz e isolada com Kim Vocal 2 (UVR);
 outros idiomas usam Whisper. Confira as licencas antes de vender.

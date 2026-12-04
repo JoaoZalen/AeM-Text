@@ -1,18 +1,19 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AeM-Text</title><link rel="stylesheet" href="style.css"></head>
-<body>
+<body data-tab="text">
 <header>
   <h1>AeM-Text</h1>
-  <div class="ratio" role="group" aria-label="Formato da prévia">
+  <div class="ratio glass" role="group" aria-label="Formato da prévia">
     <button type="button" data-ratio="wide" aria-pressed="true">16:9</button>
     <button type="button" data-ratio="tall" aria-pressed="false">9:16</button>
   </div>
 </header>
 
-<div id="stage" class="wide" aria-hidden="true"><div id="safe"></div><div id="sample"></div></div>
+<div id="stage" class="wide" aria-hidden="true"><div id="safe"></div><div id="sample"></div><div id="stageNote"></div></div>
 
-<div class="tabs" role="tablist" aria-label="Seções">
+<div class="tabs glass" role="tablist" aria-label="Seções">
+  <span id="tabInk" aria-hidden="true"></span>
   <button type="button" role="tab" id="tab-text" aria-controls="panel-text" aria-selected="true">Texto</button>
   <button type="button" role="tab" id="tab-style" aria-controls="panel-style" aria-selected="false" tabindex="-1">Estilo</button>
   <button type="button" role="tab" id="tab-review" aria-controls="panel-review" aria-selected="false" tabindex="-1">Revisar</button>
@@ -52,7 +53,7 @@
   </div>
 
   <div role="tabpanel" id="panel-style" aria-labelledby="tab-style" hidden>
-    <fieldset><legend>Animação</legend><div id="presets" class="choices"></div></fieldset>
+    <fieldset><legend>Animação</legend><div id="presets" class="cards"></div></fieldset>
     <fieldset><legend>Minha animação</legend>
       <div class="actions"><button type="button" id="templateBtn" class="btn" aria-pressed="false">Usar camada selecionada</button>
         <button type="button" id="ffxBtn" class="btn" aria-pressed="false">Usar arquivo .ffx</button></div>
@@ -75,15 +76,39 @@
   </div>
 
   <div role="tabpanel" id="panel-review" aria-labelledby="tab-review" hidden>
-    <div class="actions"><button type="button" id="reloadBtn" class="btn">Atualizar lista</button>
-      <button type="button" id="resyncBtn" class="btn" disabled>Ressincronizar marcadas</button></div>
-    <p id="empty" class="muted">Nenhuma legenda carregada. Gere as legendas ou clique em Atualizar lista.</p>
-    <ol id="rows"></ol>
-    <fieldset><legend>Exportar</legend>
-      <div class="actions three"><button type="button" class="btn" data-export="srt">SRT</button>
-        <button type="button" class="btn" data-export="vtt">VTT</button>
-        <button type="button" class="btn" data-export="ass">ASS</button></div></fieldset>
-    <button type="button" id="clearBtn" class="btn danger">Apagar todas as legendas desta comp</button>
+    <div class="review">
+      <section class="tl-wrap" aria-label="Linha do tempo">
+        <div class="tl-bar">
+          <button type="button" id="playBtn" class="icon glass" aria-label="Ouvir o trecho em loop" title="Ouvir em loop (Espaço)">
+            <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6c0 .4.4.6.7.4l7.4-4.8a.5.5 0 0 0 0-.8L5.7 2.8c-.3-.2-.7 0-.7.4z"/></svg>
+            <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="3" height="10" rx="1"/><rect x="9" y="3" width="3" height="10" rx="1"/></svg>
+          </button>
+          <button type="button" id="zoomOut" class="icon glass" aria-label="Diminuir zoom" title="Diminuir zoom (-)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7.2" width="10" height="1.6" rx=".8"/></svg></button>
+          <button type="button" id="zoomIn" class="icon glass" aria-label="Aumentar zoom" title="Aumentar zoom (+)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7.2" width="10" height="1.6" rx=".8"/><rect x="7.2" y="3" width="1.6" height="10" rx=".8"/></svg></button>
+          <button type="button" id="snapBtn" class="pill glass" aria-pressed="true" title="Encaixar em quadros e markers">Encaixe</button>
+          <span class="grow"></span>
+          <button type="button" id="nextReview" class="pill glass" title="Próxima frase com tempo estimado (N)">Próxima para revisar <b id="reviewCount">0</b></button>
+          <button type="button" id="undoBtn" class="icon glass" aria-label="Desfazer no After" title="Desfazer no After (Ctrl+Z)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 3.3 2.5 6.6l3.7 3.3V7.6h3.3a2.9 2.9 0 0 1 0 5.8H7v1.4h2.5a4.3 4.3 0 0 0 0-8.6H6.2z"/></svg></button>
+        </div>
+        <div id="timeline" class="timeline" tabindex="0" aria-label="Linha do tempo" aria-describedby="tlHelp">
+          <div id="tlScroll" class="tl-scroll">
+            <div id="tlInner" class="tl-inner">
+              <canvas id="wave" aria-hidden="true"></canvas>
+              <div id="tlMarks" aria-hidden="true"></div>
+              <div id="tlLoop" aria-hidden="true"></div>
+              <div id="phrases" class="track phrases" role="listbox" aria-label="Frases" aria-multiselectable="true"></div>
+              <div id="wordsTrack" class="track words" role="listbox" aria-label="Palavras da frase"></div>
+              <div id="playhead" aria-hidden="true"></div>
+              <div id="pulse" aria-hidden="true"></div>
+            </div>
+          </div>
+          <p id="tlEmpty" class="tl-empty"></p>
+        </div>
+        <p id="tlHelp" class="muted small">Clique: seleciona no After. Duplo clique: leva a agulha. Ctrl e Shift: várias frases. Setas: move a palavra 1 quadro (Shift: 10).</p>
+      </section>
+      <aside id="inspector" class="inspector glass" aria-label="Ajustes da seleção" aria-live="polite"></aside>
+    </div>
+    <audio id="audio" preload="auto"></audio>
   </div>
 </main>
 
@@ -95,5 +120,6 @@
 </footer>
 <script src="captions.js"></script>
 <script src="main.js"></script>
+<script src="review.js"></script>
 </body>
 </html>
